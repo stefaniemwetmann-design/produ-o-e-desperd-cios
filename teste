@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Cozinha</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Controle de Produção e Desperdício</h1>
+
+  <form id="formLancamento">
+    <label>Tipo de lançamento</label>
+    <select id="tipo" required>
+      <option value="">Selecione</option>
+      <option value="Produção">Produção</option>
+      <option value="Desperdício">Desperdício</option>
+    </select>
+
+    <label>Nome de quem está lançando</label>
+    <input type="text" id="responsavel" required>
+
+    <label>Item</label>
+    <select id="item" required>
+      <option value="">Selecione</option>
+      <option>Arroz</option>
+      <option>Feijão</option>
+      <option>Frango</option>
+      <option>Carne</option>
+      <option>Salada</option>
+      <option>Molho</option>
+    </select>
+
+    <label>Motivo do desperdício</label>
+    <select id="motivo">
+      <option value="">Não se aplica</option>
+      <option>Sobra de buffet</option>
+      <option>Erro de produção</option>
+      <option>Produto vencido</option>
+      <option>Quebra / queda</option>
+      <option>Má conservação</option>
+      <option>Outro</option>
+    </select>
+
+    <label>Quantidade utilizada</label>
+    <input type="number" id="utilizado" step="0.01" placeholder="kg ou unidade">
+
+    <label>Quanto rendeu</label>
+    <input type="number" id="rendimento" step="0.01" placeholder="kg ou unidade">
+
+    <label>Data</label>
+    <input type="date" id="data" required>
+
+    <button type="submit">Salvar lançamento</button>
+  </form>
+
+  <h2>Lançamentos</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Tipo</th>
+        <th>Responsável</th>
+        <th>Item</th>
+        <th>Motivo</th>
+        <th>Utilizado</th>
+        <th>Rendimento</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaLancamentos"></tbody>
+  </table>
+
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+form {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+}
+
+input, select, button {
+  padding: 10px;
+  font-size: 16px;
+}
+
+button {
+  background: #222;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+}
+const form = document.getElementById("formLancamento");
+const tabela = document.getElementById("tabelaLancamentos");
+
+let lancamentos = JSON.parse(localStorage.getItem("lancamentos")) || [];
+
+function carregarTabela() {
+  tabela.innerHTML = "";
+
+  lancamentos.forEach(l => {
+    const linha = document.createElement("tr");
+
+    linha.innerHTML = `
+      <td>${l.data}</td>
+      <td>${l.tipo}</td>
+      <td>${l.responsavel}</td>
+      <td>${l.item}</td>
+      <td>${l.motivo}</td>
+      <td>${l.utilizado}</td>
+      <td>${l.rendimento}</td>
+    `;
+
+    tabela.appendChild(linha);
+  });
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const novoLancamento = {
+    tipo: document.getElementById("tipo").value,
+    responsavel: document.getElementById("responsavel").value,
+    item: document.getElementById("item").value,
+    motivo: document.getElementById("motivo").value || "Não se aplica",
+    utilizado: document.getElementById("utilizado").value,
+    rendimento: document.getElementById("rendimento").value,
+    data: document.getElementById("data").value
+  };
+
+  lancamentos.push(novoLancamento);
+  localStorage.setItem("lancamentos", JSON.stringify(lancamentos));
+
+  form.reset();
+  carregarTabela();
+});
+
+carregarTabela();
